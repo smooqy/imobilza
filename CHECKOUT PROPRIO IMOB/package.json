@@ -1,0 +1,8 @@
+{
+  "name": "checkout-nv-imoveis",
+  "version": "1.0.0",
+  "description": "Checkout de faturas NV Imóveis",
+  "scripts": {
+    "dev": "npx serve . --listen 3456"
+  }
+}

@@ -1,0 +1,14 @@
+{
+    "cleanUrls": false,
+    "trailingSlash": false,
+    "rewrites": [
+        {
+            "source": "/fatura",
+            "destination": "/fatura.html"
+        },
+        {
+            "source": "/admin",
+            "destination": "/admin.html"
+        }
+    ]
+}

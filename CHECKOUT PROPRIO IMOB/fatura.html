@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="MobileOptimized" content="320">
+    <title>Fatura — NV Imóveis</title>
+
+    <!-- Bootstrap 3 -->
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* ===== BASE ===== */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            font-family: 'Inter', Arial, sans-serif;
+            font-size: 14px;
+            background: #f4f4f4;
+            color: #333;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        h3 {
+            font-weight: 700;
+            font-size: 1.7rem;
+        }
+
+        /* ===== PAGE WRAPPER ===== */
+        .page-wrapper {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 30px 16px 60px;
+        }
+
+        /* ===== INVOICE CONTAINER ===== */
+        .invoice-container {
+            max-width: 868px;
+            width: 100%;
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        /* ===== HEADER ===== */
+        header {
+            padding: 18px 24px 14px;
+            border-bottom: 1px solid #ececec;
+        }
+
+        header .header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+        }
+
+        header .header-label {
+            font-size: 11px;
+            color: #888;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        header .header-value {
+            font-size: 14pt;
+            font-weight: 700;
+            color: #222;
+        }
+
+        .client-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .account-logo {
+            text-align: right;
+        }
+
+        .account-logo img {
+            max-height: 80px;
+            margin-top: 4px;
+        }
+
+        /* ===== SEPARATOR LINE ===== */
+        .separate-line {
+            border: 0;
+            border-top: 2px solid #ddd;
+            margin: 0;
+        }
+
+        /* ===== STATUS BADGE ===== */
+        .invoice-badge {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 24px;
+            border-left: 5px solid transparent;
+        }
+
+        .badge-paga {
+            background: #f6f6f6;
+            border-left-color: #1acc27;
+        }
+
+        .badge-pendente {
+            background: #fff8d0;
+            border-left-color: #e03e20;
+        }
+
+        .badge-cancelada {
+            background: #f0f0f0;
+            border-left-color: #aaa;
+        }
+
+        .invoice-badge-value {
+            font-size: 14pt;
+            font-weight: 700;
+        }
+
+        .badge-paga .invoice-badge-value {
+            color: #1acc27;
+        }
+
+        .badge-pendente .invoice-badge-value {
+            color: #e03e20;
+        }
+
+        .badge-cancelada .invoice-badge-value {
+            color: #999;
+        }
+
+        .due-date-block {
+            text-align: right;
+        }
+
+        .due-date-label {
+            font-size: 11px;
+            color: #888;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .due-date-value {
+            font-size: 16pt;
+            font-weight: 700;
+            color: #c9a227;
+        }
+
+        /* ===== INVOICE INFO ===== */
+        .invoice-info {
+            padding: 14px 24px 0;
+        }
+
+        .invoice-info h6 {
+            margin: 6px 0;
+            font-size: 1.1rem;
+            color: #8d8d8d;
+            font-weight: 400;
+        }
+
+        /* ===== INVOICE DETAILS ===== */
+        .invoice-details {
+            padding: 16px 24px 0;
+        }
+
+        .invoice-details h3 {
+            color: #1a73c8;
+            font-size: 1.4rem;
+            margin: 0 0 8px;
+        }
+
+        .invoice-details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+        }
+
+        .invoice-details-table thead {
+            border-bottom: 2px solid #ddd;
+        }
+
+        .invoice-details-table thead th {
+            padding: 4px 10px 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .th-value {
+            text-align: right;
+        }
+
+        .invoice-details-table tbody tr td {
+            padding: 0 10px;
+        }
+
+        .invoice-details-table tbody tr:nth-child(even) {
+            background: #f6f6f6;
+        }
+
+        .invoice-item {
+            height: 42px;
+            font-size: 1.15rem;
+            vertical-align: middle;
+        }
+
+        .td-value {
+            text-align: right;
+        }
+
+        .invoice-total {
+            font-weight: 700;
+            height: 42px;
+            border-top: 2px solid #ddd;
+            vertical-align: middle;
+        }
+
+        .invoice-total td {
+            text-align: right;
+        }
+
+        .invoice-total strong {
+            margin-right: 15px;
+        }
+
+        /* ===== NOTES ===== */
+        .invoice-notes {
+            margin: 12px 24px;
+            padding: 10px 14px;
+            background: #f9f9f9;
+            border-left: 3px solid #c9a227;
+            border-radius: 0 4px 4px 0;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* ===== PAYMENT SECTION ===== */
+        .invoice-payment {
+            padding: 0 24px 0;
+        }
+
+        .payment-title-container {
+            display: flex;
+            margin-top: 20px;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .payment-title-container h3 {
+            margin: 0;
+            color: #1a73c8;
+            font-size: 1.4rem;
+        }
+
+        /* ===== TABS ===== */
+        .payment-tabs {
+            display: flex;
+            gap: 8px;
+            margin-top: 18px;
+            border-bottom: 2px solid #ddd;
+        }
+
+        .payment-tab {
+            padding: 10px 22px;
+            border-radius: 6px 6px 0 0;
+            border: 1px solid #ddd;
+            border-bottom: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            background: #f4f4f4;
+            color: #666;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .payment-tab.active {
+            background: #fff;
+            color: #1a73c8;
+        }
+
+        .payment-tab:hover:not(.active) {
+            background: #eee;
+        }
+
+        .tab-panel {
+            display: none;
+            padding: 20px 0 10px;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* ===== BOLETO ===== */
+        .barcode-section {
+            display: flex;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .barcode {
+            font-size: 1.5rem;
+            width: 80%;
+            border: 1px solid #ccc;
+            border-radius: 8px 0 0 8px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            padding: 4px 12px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            color: #333;
+            letter-spacing: 0.04em;
+        }
+
+        .btn-copy {
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            background: #1acc27;
+            border-radius: 0 8px 8px 0;
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.1rem;
+            width: 20%;
+            border: none;
+            transition: background 0.2s;
+            gap: 6px;
+        }
+
+        .btn-copy:hover {
+            background: #15b521;
+        }
+
+        .boleto-info {
+            margin-top: 12px;
+            font-size: 1rem;
+            color: #666;
+        }
+
+        /* ===== PIX ===== */
+        .pix-qrcode-container {
+            width: 55%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 10px auto 16px;
+            border: 1px solid #ccc;
+            border-radius: 10px;
+            padding: 22px;
+        }
+
+        .pix-qrcode-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            color: #333;
+        }
+
+        .pix-qrcode {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 16px;
+        }
+
+        .pix-qrcode img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+        }
+
+        .pix-qrcode-topic {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+            text-align: center;
+        }
+
+        .pix-paste-section {
+            display: flex;
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .pix-paste {
+            font-size: 0.85rem;
+            width: 80%;
+            border: 1px solid #ccc;
+            border-radius: 8px 0 0 8px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            padding: 4px 12px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            color: #444;
+            letter-spacing: 0.01em;
+            background: #f9f9f9;
+        }
+
+        /* ===== CREDIT CARD ===== */
+        .payment-form-fields {
+            padding: 0;
+            margin-top: 10px;
+            max-width: 460px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 3px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .form-control-invoice {
+            width: 100%;
+            height: 44px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            padding: 0 12px;
+            font-size: 1rem;
+            margin-bottom: 12px;
+            transition: border-color 0.2s;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .form-control-invoice:focus {
+            border-color: #1a73c8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 200, 0.12);
+        }
+
+        .select-invoice {
+            appearance: none;
+            background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E") no-repeat right 12px center;
+        }
+
+        .save-card-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        .btn-pay {
+            position: relative;
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(135deg, #1a73c8 0%, #1561a8 100%);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            overflow: hidden;
+            transition: opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 4px;
+        }
+
+        .btn-pay:hover {
+            opacity: 0.92;
+        }
+
+        .btn-pay .button__progress {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 0%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: width 0.4s ease;
+        }
+
+        .btn-pay .button__text {
+            position: relative;
+            z-index: 1;
+        }
+
+        .error-message {
+            color: #e03e20;
+            font-size: 1rem;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        /* ===== AUTH ===== */
+        .invoice-auth {
+            padding: 18px 24px;
+            font-size: 1rem;
+            color: #444;
+            text-align: center;
+            line-height: 1.7;
+        }
+
+        .invoice-auth a {
+            color: #1a73c8;
+            word-break: break-all;
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 18px 24px 22px;
+            border-top: 1px solid #ececec;
+            font-size: 1rem;
+            color: #666;
+        }
+
+        footer a {
+            color: #1a73c8;
+        }
+
+        /* ===== POWERED BY ===== */
+        .powered-by {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        /* ===== ERROR PAGE ===== */
+        .error-page {
+            text-align: center;
+            padding: 80px 24px;
+            color: #888;
+        }
+
+        .error-page i {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+            opacity: 0.3;
+        }
+
+        .error-page h2 {
+            font-size: 1.3rem;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .btn-back {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin-top: 18px;
+            padding: 10px 22px;
+            background: #1a73c8;
+            color: #fff;
+            border-radius: 7px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        /* ===== TOAST ===== */
+        #toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1acc27;
+            color: #fff;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(6px);
+            transition: opacity 0.25s, transform 0.25s;
+            pointer-events: none;
+        }
+
+        #toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 600px) {
+            .payment-tabs {
+                flex-wrap: wrap;
+            }
+
+            .payment-tab {
+                flex: 1 1 calc(50% - 4px);
+                justify-content: center;
+                padding: 9px 8px;
+                font-size: 0.88rem;
+            }
+
+            .pix-qrcode-container {
+                width: 100%;
+            }
+
+            header .header-row {
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .account-logo {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrapper">
+        <div class="invoice-container" id="invoice-root">
+            <div style="text-align:center;padding:60px;color:#aaa;">
+                <i class="fa fa-spinner fa-spin" style="font-size:2rem;"></i>
+                <p style="margin-top:14px;">Carregando fatura...</p>
+            </div>
+        </div>
+        <div class="powered-by">NV Imóveis &copy; 2026 &mdash; CRECI: 22510-J</div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script src="app.js"></script>
+    <script>
+        // ─── Helpers ─────────────────────────────────────────────────────────────
+        let toastTimer;
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = '✓ ' + msg;
+            el.className = 'show';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.className = '', 2200);
+        }
+
+        function copyCode(id) {
+            const el = document.getElementById(id);
+            const text = el.innerText || el.textContent;
+            navigator.clipboard.writeText(text)
+                .then(() => toast('Copiado!'))
+                .catch(() => {
+                    const ta = document.createElement('textarea');
+                    ta.value = text; document.body.appendChild(ta); ta.select();
+                    document.execCommand('copy'); ta.remove(); toast('Copiado!');
+                });
+        }
+
+        function switchTab(tab, btn) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.payment-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function formatCardNumber(input) {
+            let v = input.value.replace(/\D/g, '').substring(0, 16);
+            input.value = v.replace(/(.{4})/g, '$1 ').trim();
+        }
+
+        function formatExpiry(input) {
+            let v = input.value.replace(/\D/g, '').substring(0, 4);
+            input.value = v.length >= 3 ? v.substring(0, 2) + '/' + v.substring(2) : v;
+        }
+
+        // ─── Pix QR Code (usando API pública de QR) ──────────────────────────────
+        function buildPixCode(inv) {
+            // Chave Pix padrão NV Imóveis — SUBSTITUA pela chave real
+            const pixKey = 'daniel@novavidasp.com.br';
+            const merchant = 'NV IMOVEIS';
+            const city = 'SAO PAULO';
+            const value = inv.value.toFixed(2);
+            const txid = inv.id.replace(/-/g, '').substring(0, 25).toUpperCase();
+
+            function field(id, val) {
+                const len = String(val.length).padStart(2, '0');
+                return id + len + val;
+            }
+
+            const accountInfo = field('00', 'br.gov.bcb.pix') + field('01', pixKey);
+            const gui = field('26', accountInfo);
+            const addData = field('62', field('05', txid));
+
+            let payload = '000201' + gui + '52040000530398654' + String(value.length).padStart(2, '0') + value
+                + '5802BR' + field('59', merchant) + field('60', city) + addData + '6304';
+
+            // CRC16-CCITT
+            let crc = 0xFFFF;
+            for (let i = 0; i < payload.length; i++) {
+                crc ^= payload.charCodeAt(i) << 8;
+                for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? (crc << 1) ^ 0x1021 : crc << 1;
+            }
+            return payload + (crc & 0xFFFF).toString(16).toUpperCase().padStart(4, '0');
+        }
+
+        // ─── Credit Card ─────────────────────────────────────────────────────────
+        var payingInvoice = false;
+
+        function payCreditCard() {
+            if (payingInvoice) return;
+            const btn = document.getElementById('pay-credit-card-btn');
+            const err = document.getElementById('error-message');
+            err.textContent = '';
+
+            const num = document.getElementById('card-number').value.replace(/\s/g, '');
+            const name = document.getElementById('card-name').value.trim();
+            const exp = document.getElementById('card-expiration').value.trim();
+            const code = document.getElementById('card-code').value.trim();
+
+            if (!num || num.length < 15) { err.textContent = 'Número do cartão inválido.'; return; }
+            if (!name) { err.textContent = 'Nome no cartão obrigatório.'; return; }
+            if (!exp || exp.length < 5) { err.textContent = 'Validade inválida.'; return; }
+            if (!code || code.length < 3) { err.textContent = 'CVV inválido.'; return; }
+
+            payingInvoice = true;
+            const prog = btn.querySelector('.button__progress');
+            const txt = btn.querySelector('.button__text');
+            prog.style.width = '35%';
+            txt.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Processando...';
+            setTimeout(() => {
+                prog.style.width = '70%';
+                setTimeout(() => {
+                    prog.style.width = '100%';
+                    txt.innerHTML = '<i class="fa fa-check"></i> Pagamento efetuado!';
+                    payingInvoice = false;
+                }, 700);
+            }, 600);
+        }
+
+        // ─── Render ──────────────────────────────────────────────────────────────
+        function renderInvoice(inv) {
+            const isPending = inv.status === 'pendente';
+            const paidText = inv.status === 'paga' ? 'Fatura paga.' : '';
+            const currentUrl = window.location.href;
+            const badgeClass = 'badge-' + inv.status;
+            const badgeLabel = NV.STATUS_LABEL[inv.status] || inv.status;
+
+            const addressFull = [inv.address, inv.addressNumber, inv.addressComplement, inv.addressNeighborhood, inv.addressCity, inv.addressState]
+                .filter(Boolean).join(', ');
+
+            const refStr = inv.periodFrom && inv.periodTo
+                ? `${NV.formatDate(inv.periodFrom)} a ${NV.formatDate(inv.periodTo)}`
+                : '';
+
+            document.title = `Fatura — ${inv.clientName} — NV Imóveis`;
+
+            // Total (valor principal + itens adicionais)
+            const additionalItems = inv.additionalItems || [];
+            const total = (parseFloat(inv.value) || 0) + additionalItems.reduce((s, it) => s + (parseFloat(it.value) || 0), 0);
+
+            // Pix payload e QR Code
+            const pixCode = buildPixCode(inv);
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=10&data=${encodeURIComponent(pixCode)}`;
+
+            // Método de pagamento
+            const pm = (inv.paymentMethod || 'pix').toLowerCase();
+            const PM_LABEL = {
+                pix: 'Pix',
+                boleto: 'Boleto Bancário',
+                dinheiro: 'dinheiro',
+                transferencia: 'Transferência Bancária',
+                deposito: 'Depósito Bancário'
+            };
+            const pmLabel = PM_LABEL[pm] || pm;
+
+            // Ícone de cadeado dourado (inline SVG)
+            const lockIcon = `<img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47' fill='%23c9a227' stroke='%23956e0a' stroke-width='3'/%3E%3Crect x='31' y='47' width='38' height='28' rx='4' fill='white'/%3E%3Cpath d='M36 47V38a14 14 0 0 1 28 0v9' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='50' cy='62' r='5' fill='%23c9a227'/%3E%3C/svg%3E" style="width:52px;height:52px;flex-shrink:0;" alt="Pagamento seguro">`;
+
+            // Seção de pagamento — só aparece quando pendente
+            let paymentSection = '';
+            if (isPending) {
+                if (pm === 'pix') {
+                    paymentSection = `
+                    <div class="invoice-payment">
+                        <hr class="separate-line" style="margin-top:20px;margin-bottom:0;">
+                        <div class="payment-title-container">
+                            <h3>A Fatura será paga através de Pix</h3>
+                            ${lockIcon}
+                        </div>
+                        <div class="payment-tabs">
+                            <button class="payment-tab active" onclick="switchTab('pix', this)">
+                                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cpath fill='%2332BCAD' d='M242.4 292.5c5.4-5.4 14.7-5.4 20.2 0l68.5 68.5c22.8 22.8 59.9 22.8 82.7 0l28.6-28.6c-3.4.5-6.9.8-10.4.8-18.2 0-35.3-7.1-48.1-19.9l-68.5-68.5c-5.6-5.6-14.9-5.6-20.5 0l-68.5 68.5c-12.8 12.8-29.9 19.9-48.1 19.9-3.5 0-7-.3-10.4-.8l28.6 28.6c22.8 22.8 59.9 22.8 82.7 0l72-72c5.5-5.5 14.8-5.5 20.3 0z'/%3E%3Cpath fill='%2332BCAD' d='M413.1 192.1c-18.2 0-35.3 7.1-48.1 19.9l-68.5 68.5c-5.6 5.6-14.9 5.6-20.5 0l-68.5-68.5c-12.8-12.8-29.9-19.9-48.1-19.9-3.5 0-7 .3-10.4.8l28.6-28.6c22.8-22.8 59.9-22.8 82.7 0l68.5 68.5c5.4 5.4 14.7 5.4 20.2 0l68.5-68.5c22.8-22.8 59.9-22.8 82.7 0l28.6 28.6c-3.4-.5-6.9-.8-10.4-.8z'/%3E%3C/svg%3E" alt="Pix" style="height:18px;vertical-align:middle;"> Pix
+                            </button>
+                        </div>
+                        <div class="tab-panel active" id="tab-pix">
+                            <div class="pix-qrcode-container">
+                                <div class="pix-qrcode-title">Escaneie o QR Code para pagar</div>
+                                <div class="pix-qrcode">
+                                    <img src="${qrUrl}" alt="QR Code Pix" id="pix-qr-img">
+                                </div>
+                                <div class="pix-qrcode-topic">Ou use o código Pix Copia e Cola abaixo:</div>
+                            </div>
+                            <div class="pix-paste-section">
+                                <div class="pix-paste" id="pix-code">${pixCode}</div>
+                                <button class="btn-copy" onclick="copyCode('pix-code')">
+                                    <i class="fa fa-copy"></i> Copiar
+                                </button>
+                            </div>
+                            <p class="boleto-info" style="margin-top:10px;">Após o pagamento via Pix, a confirmação é instantânea.</p>
+                        </div>
+                    </div>`;
+                } else if (pm === 'boleto') {
+                    paymentSection = `
+                    <div class="invoice-payment">
+                        <hr class="separate-line" style="margin-top:20px;margin-bottom:0;">
+                        <div class="payment-title-container">
+                            <h3>A Fatura será paga através de Boleto Bancário</h3>
+                            ${lockIcon}
+                        </div>
+                        <div class="tab-panel active" style="display:block;padding-top:20px;">
+                            <div class="barcode-section">
+                                <div class="barcode" id="barcode-line">Boleto será gerado via integração bancária</div>
+                                <button class="btn-copy" onclick="copyCode('barcode-line')">
+                                    <i class="fa fa-copy"></i> Copiar
+                                </button>
+                            </div>
+                            <p class="boleto-info">Após o pagamento, a compensação pode levar até 3 dias úteis.</p>
+                        </div>
+                    </div>`;
+                } else {
+                    paymentSection = `
+                    <div class="invoice-payment">
+                        <hr class="separate-line" style="margin-top:20px;margin-bottom:0;">
+                        <div class="payment-title-container">
+                            <h3>A Fatura será paga através de ${pmLabel}</h3>
+                            ${lockIcon}
+                        </div>
+                    </div>`;
+                }
+            }
+
+            return `
+            <!-- HEADER -->
+            <header>
+                <div class="header-row">
+                    <div class="client-section">
+                        <div>
+                            <span class="header-label">Cliente</span>
+                            <div class="header-value">${inv.clientName}</div>
+                        </div>
+                        <div>
+                            <span class="header-label">CPF/CNPJ</span>
+                            <div class="header-value">${inv.clientDoc}</div>
+                        </div>
+                    </div>
+                    <div class="account-logo">
+                        <img src="https://lh3.googleusercontent.com/49QtzR1YTn_vWLo9c7SYmJSbEDhcBo1-_Np3_bBwCWd4MPTKFjAclYj0gV1UDjDAFtRgzGNcF655cXEWeeKiJdYCIHoIyiX4PY5kz8sA0bhHmOoIjr9opaO_"
+                             alt="NV Imóveis - CRECI: 22510-J">
+                    </div>
+                </div>
+            </header>
+
+            <hr class="separate-line">
+
+            <!-- BADGE STATUS -->
+            <div class="invoice-badge ${badgeClass}">
+                <div class="invoice-badge-value">${badgeLabel}</div>
+                <div class="due-date-block">
+                    <span class="due-date-label">Vencimento</span>
+                    <div class="due-date-value">${NV.formatDate(inv.dueDate)}</div>
+                </div>
+            </div>
+
+            <!-- INFO -->
+            <div class="invoice-info">
+                <h6>Identificação da fatura: ${inv.id}</h6>
+                ${addressFull ? `<h6>Ref. a ${inv.invoiceType === 'Aluguel' ? 'Locação' : inv.invoiceType}${addressFull ? ' — ' + addressFull : ''}</h6>` : ''}
+                ${refStr ? `<h6>Período de referência: ${refStr}</h6>` : ''}
+                <h6>Data de emissão: ${NV.formatDate(inv.emissionDate)}</h6>
+            </div>
+
+            <!-- DETALHES -->
+            <div class="invoice-details">
+                <h3>Detalhes da fatura</h3>
+                <table class="invoice-details-table">
+                    <thead>
+                        <tr><th>&nbsp;</th><th class="th-value">Valor</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="invoice-item">${inv.invoiceType}${refStr ? ' ref. ' + refStr : ''}</td>
+                            <td class="invoice-item td-value">${NV.formatCurrency(inv.value)}</td>
+                        </tr>
+                        ${additionalItems.map(it => `
+                        <tr>
+                            <td class="invoice-item">${it.desc}</td>
+                            <td class="invoice-item td-value">${NV.formatCurrency(it.value)}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                    <tfoot>
+                        <tr class="invoice-total">
+                            <td></td>
+                            <td><strong>Total</strong> ${NV.formatCurrency(total)}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+
+            ${inv.notes ? `<div class="invoice-notes"><strong>Obs:</strong> ${inv.notes}</div>` : ''}
+
+            <!-- PAGAMENTO -->
+            ${paymentSection}
+
+            <!-- AUTH -->
+            <div class="invoice-auth">
+                ${paidText ? `${paidText} Autenticação: ${inv.id}. ` : `Autenticação: ${inv.id}.`}<br>
+                Confirme a autenticidade desse documento em:
+                <a href="${currentUrl}" target="_blank">${currentUrl}</a>
+            </div>
+
+            <!-- FOOTER -->
+            <footer>
+                Em caso de dúvidas sobre cobranças e demais informações, entre em contato
+                ${inv.clientEmail ? `através do e-mail: <a href="mailto:${inv.clientEmail}">${inv.clientEmail}</a>` : 'com a NV Imóveis.'}
+            </footer>`;
+        }
+
+        // ─── Init ─────────────────────────────────────────────────────────────────
+        function init() {
+            // Support both #id=... (hash, server-safe) and ?id=... (query string)
+            const hash = window.location.hash; // e.g. "#id=xxxx"
+            const hashId = hash.startsWith('#id=') ? hash.slice(4) : null;
+            const params = new URLSearchParams(window.location.search);
+            const id = hashId || params.get('id');
+            const root = document.getElementById('invoice-root');
+
+            if (!id) {
+                root.innerHTML = `<div class="error-page">
+                    <i class="fa fa-file-o"></i>
+                    <h2>Nenhuma fatura informada</h2>
+                    <p>Acesse esta página através de um link válido.</p>
+                    <a href="admin.html" class="btn-back"><i class="fa fa-arrow-left"></i> Voltar ao Admin</a>
+                </div>`;
+                return;
+            }
+
+            const inv = NV.getInvoice(id);
+
+            if (!inv) {
+                root.innerHTML = `<div class="error-page">
+                    <i class="fa fa-exclamation-circle"></i>
+                    <h2>Fatura não encontrada</h2>
+                    <p>O link pode estar incorreto ou a fatura foi removida.</p>
+                    <a href="admin.html" class="btn-back"><i class="fa fa-arrow-left"></i> Voltar ao Admin</a>
+                </div>`;
+                return;
+            }
+
+            root.innerHTML = renderInvoice(inv);
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
